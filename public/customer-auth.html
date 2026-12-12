@@ -1,0 +1,180 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelBite - Customer Login</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            background: linear-gradient(120deg, #fff0df, #ffc889);
+        }
+
+        .auth-card {
+            background: white;
+            width: 100%;
+            max-width: 430px;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px #0002;
+        }
+
+        .auth-logo {
+            text-align: center;
+            color: #f47b00;
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .auth-description {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .auth-card label {
+            display: block;
+            font-size: 13px;
+            margin: 14px 0 6px;
+            font-weight: 600;
+        }
+
+        .auth-card input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        .auth-card input:focus {
+            border-color: #f47b00;
+        }
+
+        .auth-submit {
+            width: 100%;
+            border: none;
+            padding: 13px;
+            margin-top: 22px;
+            border-radius: 7px;
+            background: #f47b00;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .auth-submit:hover {
+            background: #d96800;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .auth-toggle a {
+            color: #ed7800;
+            font-weight: 600;
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .auth-message {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="auth-logo">
+            <i class="fa-solid fa-utensils"></i>
+        </div>
+
+        <h2>TravelBite</h2>
+        <p class="auth-description">Welcome! Enjoy delicious food.</p>
+
+        <!-- LOGIN FORM -->
+
+        <form id="customerLoginForm">
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter password" required>
+
+            <button type="submit" class="auth-submit">Customer Login</button>
+
+        </form>
+
+
+        <!-- REGISTRATION FORM -->
+
+        <form id="customerRegisterForm" class="hidden">
+
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="Enter your full name" required>
+
+            <label>Phone Number</label>
+            <input type="tel" name="phone" placeholder="Enter phone number" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Create password" minlength="6" required>
+
+            <button type="submit" class="auth-submit">Create Account</button>
+
+        </form>
+
+        <p class="auth-message" id="authMessage"></p>
+
+        <div class="auth-toggle">
+            <span id="toggleText">Don't have an account?</span>
+            <a href="#" id="toggleAuth">Register Now</a>
+        </div>
+
+        <a href="/" class="back-home">
+            <i class="fa-solid fa-arrow-left"></i> Back to Home
+        </a>
+
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+<script src="/js/customer-auth.js"></script>
+
+</body>
+</html>

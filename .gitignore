@@ -1,0 +1,6 @@
+node_modules/
+database/
+uploads/
+*.log
+*.backup*
+/test-food.png

@@ -1,0 +1,643 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelBite | Restaurant Menu</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fffaf5;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px #00000012;
+        }
+
+        header h2 {
+            color: #f36b21;
+            margin: 0;
+        }
+
+        header a {
+            color: #333;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .menu-heading {
+            width: 86%;
+            margin: 35px auto 20px;
+        }
+
+        .menu-heading h1 {
+            color: #29201c;
+        }
+
+        .menu-grid {
+            width: 86%;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+            padding-bottom: 35px;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 14px #00000012;
+        }
+
+        .food-card img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+        }
+
+        .food-info {
+            padding: 17px;
+        }
+
+        .food-info h3 {
+            margin: 0 0 8px;
+        }
+
+        .food-info p {
+            color: #666;
+        }
+
+        .price {
+            color: #e85d16 !important;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .food-info button {
+            background: #f36b21;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .food-info button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .cart-summary {
+            width: 86%;
+            margin: 0 auto 35px;
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+        }
+
+        .cart-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+        }
+
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .cart-controls button {
+            background: #f36b21;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .remove-button {
+            background: #d93636 !important;
+        }
+
+        .cart-total {
+            margin-top: 20px;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .checkout-button {
+            background: #29201c;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .checkout-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #loadingMessage,
+        #errorMessage {
+            width: 86%;
+            margin: 20px auto;
+        }
+
+        #errorMessage {
+            color: #c62828;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 16px 5%;
+            }
+
+            .menu-heading,
+            .menu-grid,
+            .cart-summary,
+            #loadingMessage,
+            #errorMessage {
+                width: 90%;
+            }
+
+            .cart-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>TravelBite</h2>
+    <a href="/customer.html">← Back to Restaurants</a>
+</header>
+
+<section class="menu-heading">
+    <h1 id="restaurantName">Restaurant Menu</h1>
+    <p>Choose your favourite food items.</p>
+</section>
+
+<p id="loadingMessage">Loading food items...</p>
+<p id="errorMessage"></p>
+
+<main class="menu-grid" id="menuGrid"></main>
+
+<section class="cart-summary">
+    <h2>🛒 Your Cart</h2>
+
+    <div id="cartItems">No items added yet.</div>
+
+    <div class="cart-total">
+        Total: ₹<span id="cartTotal">0</span>
+    </div>
+
+    <br>
+
+    <button
+        class="checkout-button"
+        id="checkoutButton"
+        disabled>
+        Continue to Checkout
+    </button>
+</section>
+
+<script>
+    // Customer login check
+    const user = JSON.parse(
+        localStorage.getItem("travelbiteUser") || "null"
+    );
+
+    if (!user || user.role !== "customer") {
+        window.location.replace("/customer-auth.html");
+    }
+
+    // Read restaurant details from URL
+    const params = new URLSearchParams(window.location.search);
+
+    const restaurantId = params.get("id");
+    const restaurantName = params.get("restaurant");
+
+    const restaurantHeading =
+        document.getElementById("restaurantName");
+
+    const menuGrid = document.getElementById("menuGrid");
+    const loadingMessage =
+        document.getElementById("loadingMessage");
+    const errorMessage =
+        document.getElementById("errorMessage");
+
+    if (restaurantName) {
+        restaurantHeading.textContent =
+            restaurantName + " - Menu";
+    }
+
+    // Shopping cart
+    let cart = [];
+
+    // Load actual food items from backend
+    async function loadMenu() {
+
+        if (!restaurantId || !/^\d+$/.test(restaurantId)) {
+            loadingMessage.textContent = "";
+            errorMessage.textContent =
+                "Restaurant ID is missing. Please select a restaurant.";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                "/api/foods/" + encodeURIComponent(restaurantId)
+            );
+
+            const foods = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    foods.message || "Unable to load food items."
+                );
+            }
+
+            loadingMessage.textContent = "";
+
+            if (!Array.isArray(foods) || foods.length === 0) {
+                menuGrid.innerHTML = "";
+                errorMessage.textContent =
+                    "No food items are available in this restaurant yet.";
+                return;
+            }
+
+            errorMessage.textContent = "";
+
+            menuGrid.innerHTML = "";
+
+            foods.forEach(function(food) {
+
+                const card = document.createElement("article");
+                card.className = "food-card";
+
+                const image = document.createElement("img");
+
+                image.src = food.image_url
+                    ? food.image_url
+                    : "https://placehold.co/600x400?text=Food";
+
+                image.alt = food.name || "Food item";
+
+                image.onerror = function() {
+                    image.src =
+                        "https://placehold.co/600x400?text=Food";
+                };
+
+                const info = document.createElement("div");
+                info.className = "food-info";
+
+                const name = document.createElement("h3");
+                name.textContent = food.name;
+
+                const description = document.createElement("p");
+                description.textContent =
+                    food.description || "Freshly prepared food.";
+
+                const price = document.createElement("p");
+                price.className = "price";
+                price.textContent = "₹" + food.price;
+
+                const stock = Number(food.stock) || 0;
+
+                const stockText = document.createElement("p");
+                stockText.textContent =
+                    stock > 0
+                        ? "Available: " + stock
+                        : "Out of stock";
+
+                const button = document.createElement("button");
+                button.textContent =
+                    stock > 0 ? "Add to Cart" : "Unavailable";
+
+                button.disabled = stock <= 0;
+
+                button.addEventListener("click", function() {
+                    addToCart(food, button);
+                });
+
+                info.appendChild(name);
+                info.appendChild(description);
+                info.appendChild(price);
+                info.appendChild(stockText);
+                info.appendChild(button);
+
+                card.appendChild(image);
+                card.appendChild(info);
+
+                menuGrid.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            loadingMessage.textContent = "";
+            errorMessage.textContent = error.message;
+
+        }
+    }
+
+    // Add food to cart
+    function addToCart(food, button) {
+
+        const existingItem = cart.find(function(item) {
+            return item.id === food.id;
+        });
+
+        const stock = Number(food.stock) || 0;
+
+        if (existingItem) {
+
+            if (existingItem.quantity >= stock) {
+                alert("Maximum available stock reached.");
+                return;
+            }
+
+            existingItem.quantity++;
+
+        } else {
+
+            if (stock <= 0) {
+                alert("This food item is unavailable.");
+                return;
+            }
+
+            cart.push({
+                id: food.id,
+                name: food.name,
+                price: Number(food.price),
+                stock: stock,
+                quantity: 1
+            });
+
+        }
+
+        updateCart();
+
+        button.textContent = "Added!";
+
+        setTimeout(function() {
+            button.textContent = "Add to Cart";
+        }, 700);
+    }
+
+    // Update cart
+    function updateCart() {
+
+        const cartItems = document.getElementById("cartItems");
+        const cartTotal = document.getElementById("cartTotal");
+        const checkoutButton =
+            document.getElementById("checkoutButton");
+
+        cartItems.innerHTML = "";
+
+        let total = 0;
+
+        if (cart.length === 0) {
+            cartItems.textContent = "No items added yet.";
+        }
+
+        cart.forEach(function(item) {
+
+            total += item.price * item.quantity;
+
+            const row = document.createElement("div");
+            row.className = "cart-row";
+
+            const details = document.createElement("span");
+
+            details.textContent =
+                item.name + " - ₹" + item.price;
+
+            const controls = document.createElement("div");
+            controls.className = "cart-controls";
+
+            const minus = document.createElement("button");
+            minus.textContent = "−";
+
+            minus.onclick = function() {
+                item.quantity--;
+
+                if (item.quantity <= 0) {
+                    cart = cart.filter(function(cartItem) {
+                        return cartItem.id !== item.id;
+                    });
+                }
+
+                updateCart();
+            };
+
+            const quantity = document.createElement("span");
+            quantity.textContent = item.quantity;
+
+            const plus = document.createElement("button");
+            plus.textContent = "+";
+
+            plus.onclick = function() {
+                if (item.quantity >= item.stock) {
+                    alert("Maximum available stock reached.");
+                    return;
+                }
+
+                item.quantity++;
+                updateCart();
+            };
+
+            const remove = document.createElement("button");
+            remove.textContent = "Remove";
+            remove.className = "remove-button";
+
+            remove.onclick = function() {
+                cart = cart.filter(function(cartItem) {
+                    return cartItem.id !== item.id;
+                });
+
+                updateCart();
+            };
+
+            controls.appendChild(minus);
+            controls.appendChild(quantity);
+            controls.appendChild(plus);
+            controls.appendChild(remove);
+
+            row.appendChild(details);
+            row.appendChild(controls);
+
+            cartItems.appendChild(row);
+
+        });
+
+        cartTotal.textContent = total;
+
+        checkoutButton.disabled = cart.length === 0;
+    }
+
+    
+// Actual order placement
+async function placeOrder() {
+
+    if (cart.length === 0) {
+        alert("Please add food items first.");
+        return;
+    }
+
+    if (!user || !user.id) {
+        alert("Please login again.");
+        window.location.replace("/customer-auth.html");
+        return;
+    }
+
+    const checkoutButton =
+        document.getElementById("checkoutButton");
+
+    checkoutButton.disabled = true;
+    checkoutButton.textContent = "Placing Order...";
+
+    const successfulOrders = [];
+    const failedOrders = [];
+
+    try {
+
+        for (const item of cart) {
+
+            const response = await fetch("/api/orders", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    customer_id: user.id,
+                    food_id: item.id,
+                    quantity: item.quantity
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                failedOrders.push({
+                    name: item.name,
+                    message: result.message || "Order failed"
+                });
+                continue;
+            }
+
+            successfulOrders.push({
+                name: item.name,
+                quantity: item.quantity,
+                total: result.total,
+                orderId: result.orderId,
+                orderPin: result.orderPin
+            });
+        }
+
+        if (successfulOrders.length > 0) {
+
+            const totalAmount = successfulOrders.reduce(
+                (sum, order) => sum + Number(order.total),
+                0
+            );
+
+            let confirmation =
+                "ORDER PLACED SUCCESSFULLY!\n\n";
+
+            successfulOrders.forEach(order => {
+                confirmation +=
+                    order.name +
+                    " x " + order.quantity +
+                    "\nOrder ID: " + order.orderId +
+                    "\nOrder PIN: " + order.orderPin +
+                    "\nAmount: ₹" + order.total +
+                    "\n\n";
+            });
+
+            confirmation +=
+                "Total Amount: ₹" + totalAmount;
+
+            if (failedOrders.length > 0) {
+                confirmation +=
+                    "\n\nSome items could not be ordered:\n";
+
+                failedOrders.forEach(item => {
+                    confirmation +=
+                        item.name + ": " + item.message + "\n";
+                });
+            }
+
+            alert(confirmation);
+
+            // Remove only successfully ordered items
+            const successfulIds = successfulOrders.map(
+                order => cart.find(item => item.name === order.name)?.id
+            );
+
+            cart = cart.filter(
+                item => !successfulIds.includes(item.id)
+            );
+
+            updateCart();
+
+            // Refresh stock and food cards
+            await loadMenu();
+
+        } else {
+
+            alert(
+                "Order could not be placed:\n" +
+                failedOrders.map(item =>
+                    item.name + ": " + item.message
+                ).join("\n")
+            );
+        }
+
+    } catch (error) {
+
+        alert(
+            "Unable to connect to the server. Please try again."
+        );
+
+    } finally {
+
+        checkoutButton.disabled = cart.length === 0;
+        checkoutButton.textContent = "Continue to Checkout";
+    }
+}
+
+    document.getElementById("checkoutButton")
+        .addEventListener("click", placeOrder);
+
+    // Start loading the menu
+    loadMenu();
+
+</script>
+
+</body>
+</html>

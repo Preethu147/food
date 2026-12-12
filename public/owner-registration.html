@@ -1,0 +1,394 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TravelBite - Owner Registration</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+        }
+
+        .registration-page {
+            min-height: 100vh;
+            background: linear-gradient(120deg, #fff0df, #ffc889);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 15px;
+        }
+
+        .registration-card {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px #0002;
+        }
+
+        .registration-logo {
+            text-align: center;
+            font-size: 42px;
+            color: #f47b00;
+        }
+
+        .registration-card h2 {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .registration-description {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #f47b00;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .register-submit {
+            width: 100%;
+            border: none;
+            background: #f47b00;
+            color: white;
+            padding: 14px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 25px;
+            cursor: pointer;
+        }
+
+        .register-submit:hover {
+            background: #d96800;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .login-link a,
+        .back-home {
+            color: #ed7800;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+        }
+
+        #registrationMessage {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 550px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .registration-card {
+                padding: 23px;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<section class="registration-page">
+
+    <div class="registration-card">
+
+        <div class="registration-logo">
+            <i class="fa-solid fa-store"></i>
+        </div>
+
+        <h2>Restaurant Owner Registration</h2>
+
+        <p class="registration-description">
+            Join TravelBite and grow your restaurant business.
+        </p>
+
+        <form id="ownerRegistrationForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="ownerName">Owner Name</label>
+                    <input type="text" id="ownerName"
+                           name="ownerName"
+                           placeholder="Enter owner name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="restaurantName">Restaurant Name</label>
+                    <input type="text" id="restaurantName"
+                           name="restaurantName"
+                           placeholder="Enter restaurant name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone"
+                           name="phone"
+                           placeholder="Enter phone number"
+                           pattern="[0-9]{10}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email"
+                           name="email"
+                           placeholder="Enter email address" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="state">State</label>
+                    <select id="state" name="state" required>
+                        <option value="">Select State</option>
+                        <option>Andhra Pradesh</option>
+                        <option>Arunachal Pradesh</option>
+                        <option>Assam</option>
+                        <option>Bihar</option>
+                        <option>Chhattisgarh</option>
+                        <option>Goa</option>
+                        <option>Gujarat</option>
+                        <option>Haryana</option>
+                        <option>Himachal Pradesh</option>
+                        <option>Jharkhand</option>
+                        <option>Karnataka</option>
+                        <option>Kerala</option>
+                        <option>Madhya Pradesh</option>
+                        <option>Maharashtra</option>
+                        <option>Manipur</option>
+                        <option>Meghalaya</option>
+                        <option>Mizoram</option>
+                        <option>Nagaland</option>
+                        <option>Odisha</option>
+                        <option>Punjab</option>
+                        <option>Rajasthan</option>
+                        <option>Sikkim</option>
+                        <option>Tamil Nadu</option>
+                        <option>Telangana</option>
+                        <option>Tripura</option>
+                        <option>Uttar Pradesh</option>
+                        <option>Uttarakhand</option>
+                        <option>West Bengal</option>
+                        <option>Delhi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city"
+                           name="city"
+                           placeholder="Enter city" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="address">Restaurant Address</label>
+                    <textarea id="address" name="address"
+                              rows="3"
+                              placeholder="Enter complete restaurant address"
+                              required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Create Password</label>
+                    <input type="password" id="password"
+                           name="password"
+                           placeholder="Create password"
+                           minlength="6" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword"
+                           name="confirmPassword"
+                           placeholder="Confirm password"
+                           minlength="6" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="register-submit">
+                <i class="fa-solid fa-user-plus"></i>
+                Register Restaurant
+            </button>
+
+        </form>
+
+        <p id="registrationMessage"></p>
+
+        <div class="login-link">
+            Already registered?
+            <a href="/owner-login.html">Owner Login</a>
+        </div>
+
+        <a href="/" class="back-home">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Home
+        </a>
+
+    </div>
+
+</section>
+
+<script>
+document.getElementById("ownerRegistrationForm")
+    .addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("registrationMessage");
+    const button = document.querySelector(".register-submit");
+
+    const name = document.getElementById("ownerName").value.trim();
+    const restaurantName = document.getElementById("restaurantName").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const state = document.getElementById("state").value;
+    const city = document.getElementById("city").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+        message.style.color = "red";
+        message.textContent = "Passwords do not match!";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Registering...";
+    message.style.color = "#d96800";
+    message.textContent = "Please wait...";
+
+    try {
+        // Step 1: Register owner account
+        const registerResponse = await fetch("/api/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                phone: phone,
+                password: password,
+                role: "owner"
+            })
+        });
+
+        const registerResult = await registerResponse.json();
+
+        if (!registerResponse.ok) {
+            throw new Error(registerResult.message || "Owner registration failed.");
+        }
+
+        // Step 2: Save restaurant details
+        const restaurantResponse = await fetch("/api/restaurant", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                owner_id: registerResult.userId,
+                name: restaurantName,
+                address: address,
+                city: city,
+                state: state
+            })
+        });
+
+        const restaurantResult = await restaurantResponse.json();
+
+        if (!restaurantResponse.ok) {
+            message.style.color = "red";
+            message.textContent =
+                "Owner account created, but restaurant registration failed: " +
+                (restaurantResult.message || "Please contact support.");
+            return;
+        }
+
+        message.style.color = "green";
+        message.textContent =
+            "Registration successful! Redirecting to Owner Login...";
+
+        document.getElementById("ownerRegistrationForm").reset();
+
+        setTimeout(function() {
+            window.location.href = "/owner-login.html";
+        }, 1500);
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = error.message || "Server connection failed.";
+    } finally {
+        button.disabled = false;
+        button.innerHTML =
+            '<i class="fa-solid fa-user-plus"></i> Register Restaurant';
+    }
+});
+</script>
+</body>
+</html>

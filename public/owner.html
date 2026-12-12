@@ -1,0 +1,703 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelBite Owner Dashboard</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #fff4e8;
+    padding: 20px;
+}
+.container {
+    max-width: 700px;
+    margin: 25px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+}
+h1, h2 {
+    color: #e87524;
+}
+input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+button {
+    background: #e87524;
+    color: white;
+    border: 0;
+    cursor: pointer;
+    border-radius: 7px;
+}
+button:hover {
+    background: #cc5d12;
+}
+.food {
+    background: #fff4e8;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+}
+.food img {
+    width: 150px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+    margin: 10px 0;
+}
+.logout {
+    background: #555;
+}
+.message {
+    color: #26733b;
+    font-weight: bold;
+}
+#imagePreview {
+    display: none;
+    width: 180px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>TravelBite Owner Dashboard</h1>
+<p>Welcome, Restaurant Owner!</p>
+
+<button class="logout" onclick="logout()">Logout</button>
+
+<hr>
+
+<h2>Register Your Restaurant</h2>
+
+<form id="restaurantForm">
+
+<input id="restaurantName" placeholder="Restaurant Name" required>
+<input id="address" placeholder="Full Address" required>
+<input id="city" placeholder="City" required>
+<input id="state" placeholder="State" required>
+
+<input id="pincode"
+       placeholder="Pincode"
+       maxlength="6"
+       pattern="[0-9]{6}"
+       required>
+
+<p><b>Restaurant GPS Location</b></p>
+
+<button type="button" onclick="getRestaurantLocation()">
+Get My Restaurant Location
+</button>
+
+<p id="locationMessage">Location not detected yet.</p>
+
+<input type="hidden" id="latitude">
+<input type="hidden" id="longitude">
+
+<button type="submit">Register Restaurant</button>
+
+</form>
+
+<p id="restaurantMessage" class="message"></p>
+
+<hr>
+
+<h2>My Restaurants</h2>
+<div id="restaurantList">Loading...</div>
+
+<hr>
+
+<h2>Food Menu Management</h2>
+
+<form id="foodForm">
+
+<label>Select Restaurant</label>
+
+<select id="restaurantSelect" required>
+<option value="">Select Restaurant</option>
+</select>
+
+<label>Food Name</label>
+<input id="foodName" placeholder="Enter Food Name" required>
+
+<label>Food Price (₹)</label>
+<input id="foodPrice"
+       type="number"
+       min="0.01"
+       step="0.01"
+       placeholder="Enter Price"
+       required>
+
+<label>Upload Food Image</label>
+<input id="foodImage"
+       type="file"
+       accept="image/png,image/jpeg,image/webp"
+       required>
+
+<img id="imagePreview" alt="Food image preview">
+
+<label>Available Plates</label>
+<input id="foodStock"
+       type="number"
+       min="0"
+       placeholder="Available Plates"
+       required>
+
+<button type="submit">Add Food Item</button>
+
+</form>
+
+<p id="foodMessage" class="message"></p>
+
+<hr>
+
+<h2>My Food Items</h2>
+<div id="foodList">Please select a restaurant.</div>
+<hr>
+<h2>Customer Orders</h2>
+<button type="button" onclick="loadOwnerOrders()">Refresh Orders</button>
+<p id="orderMessage"></p>
+<div id="ownerOrders">Loading customer orders...</div>
+
+</div>
+
+<script>
+
+// Owner login check
+const user = JSON.parse(
+    localStorage.getItem("travelbiteUser") || "null"
+);
+
+if (!user || user.role !== "owner") {
+    alert("Please login as Owner.");
+    window.location.href = "/";
+}
+
+// Get restaurant GPS location
+function getRestaurantLocation() {
+
+    const message = document.getElementById("locationMessage");
+
+    if (!navigator.geolocation) {
+        message.textContent = "GPS is not supported.";
+        return;
+    }
+
+    message.textContent = "Detecting location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            document.getElementById("latitude").value =
+                position.coords.latitude;
+
+            document.getElementById("longitude").value =
+                position.coords.longitude;
+
+            message.textContent =
+                "Restaurant location detected successfully!";
+
+        },
+
+        function(error) {
+
+            message.textContent =
+                "Location permission denied or unavailable. Please allow location access.";
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000
+        }
+    );
+}
+
+// Load restaurants
+async function loadRestaurants() {
+
+    try {
+
+        const response = await fetch(
+            "/api/owner-restaurants/" + user.id
+        );
+
+        const restaurants = await response.json();
+
+        const select = document.getElementById("restaurantSelect");
+        const list = document.getElementById("restaurantList");
+
+        select.innerHTML =
+            '<option value="">Select Restaurant</option>';
+
+        list.innerHTML = "";
+
+        restaurants.forEach(r => {
+
+            select.innerHTML += `
+                <option value="${r.id}">
+                    ${r.name}
+                </option>
+            `;
+
+            list.innerHTML += `
+                <div class="food">
+                    <b>${r.name}</b><br>
+                    ${r.address}, ${r.city}
+                </div>
+            `;
+
+        });
+
+        if (restaurants.length === 0) {
+            list.textContent = "No restaurants registered yet.";
+        }
+
+    } catch (error) {
+        document.getElementById("restaurantList").textContent =
+            "Unable to load restaurants.";
+    }
+}
+
+// Register restaurant
+document.getElementById("restaurantForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const latitude = document.getElementById("latitude").value;
+    const longitude = document.getElementById("longitude").value;
+    const message = document.getElementById("restaurantMessage");
+
+    if (!latitude || !longitude) {
+        message.textContent =
+            "Please get your restaurant GPS location first.";
+        return;
+    }
+
+    message.textContent = "Registering restaurant...";
+
+    try {
+
+        const response = await fetch("/api/restaurant", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                owner_id: user.id,
+
+                name: document.getElementById("restaurantName").value,
+
+                address: document.getElementById("address").value,
+
+                city: document.getElementById("city").value,
+
+                state: document.getElementById("state").value,
+
+                pincode: document.getElementById("pincode").value,
+
+                latitude: Number(latitude),
+
+                longitude: Number(longitude)
+
+            })
+
+        });
+
+        const result = await response.json();
+        console.log("SERVER RESPONSE", response.status, result);
+
+        message.textContent = result.message ||
+            (response.ok ? "Restaurant registered!" : "Registration failed.");
+
+        if (response.ok) {
+
+            this.reset();
+
+            document.getElementById("locationMessage").textContent =
+                "Location not detected yet.";
+
+            loadRestaurants();
+loadOwnerOrders();
+
+        }
+
+    } catch (error) {
+
+        message.textContent = "Server connection failed.";
+        console.error(error);
+
+    }
+
+});
+
+// Image preview
+document.getElementById("foodImage")
+.addEventListener("change", function() {
+
+    const file = this.files[0];
+    const preview = document.getElementById("imagePreview");
+
+    if (file) {
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            alert("Please select a JPG, PNG or WEBP image.");
+            this.value = "";
+            preview.style.display = "none";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image size must be less than 5 MB.");
+            this.value = "";
+            preview.style.display = "none";
+            return;
+        }
+
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+
+    } else {
+
+        preview.style.display = "none";
+
+    }
+
+});
+
+// Add food using image upload
+document.getElementById("foodForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const message = document.getElementById("foodMessage");
+    const selectedRestaurant =
+        document.getElementById("restaurantSelect").value;
+
+    const imageFile =
+        document.getElementById("foodImage").files[0];
+
+    if (!selectedRestaurant) {
+        message.textContent = "Please select a restaurant.";
+        return;
+    }
+
+    if (!imageFile) {
+        message.textContent = "Please upload a food image.";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("restaurant_id", selectedRestaurant);
+    formData.append("name", document.getElementById("foodName").value);
+    formData.append("price", document.getElementById("foodPrice").value);
+    formData.append("stock", document.getElementById("foodStock").value);
+    formData.append("image", imageFile);
+
+    message.textContent = "Adding food item...";
+
+    try {
+
+        const response = await fetch("/api/foods", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+        console.log("SERVER RESPONSE", response.status, result);
+
+        message.textContent = result.message ||
+            (response.ok ? "Food added successfully!" : "Food adding failed.");
+
+        if (response.ok) {
+
+            this.reset();
+
+            document.getElementById("restaurantSelect").value =
+                selectedRestaurant;
+
+            document.getElementById("imagePreview").style.display = "none";
+
+            loadFoods();
+
+        }
+
+    } catch (error) {
+
+        message.textContent = "Server connection failed.";
+        console.error(error);
+
+    }
+
+});
+
+// Load food items
+async function loadFoods() {
+
+    const restaurantId =
+        document.getElementById("restaurantSelect").value;
+
+    const list = document.getElementById("foodList");
+
+    if (!restaurantId) {
+        list.textContent = "Please select a restaurant.";
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/foods/" + restaurantId
+        );
+
+        const foods = await response.json();
+
+        list.innerHTML = "";
+
+        foods.forEach(food => {
+
+            const imageHTML = food.image_url
+                ? `<img src="${food.image_url}" alt="${food.name}">`
+                : "";
+
+            list.innerHTML += `
+
+                <div class="food">
+
+                    <b>${food.name}</b>
+
+                    ${imageHTML}
+
+                    <p>Price: ₹${food.price}</p>
+
+                    <p>Available Plates: ${food.stock}</p>
+
+                    <button onclick="deleteFood(${food.id})">
+                        Delete Food
+                    </button>
+
+                </div>
+
+            `;
+
+        });
+
+        if (foods.length === 0) {
+            list.textContent = "No food items added yet.";
+        }
+
+    } catch (error) {
+
+        list.textContent = "Unable to load food items.";
+        console.error(error);
+
+    }
+
+}
+
+// Restaurant selection
+document.getElementById("restaurantSelect")
+.addEventListener("change", loadFoods);
+
+// Delete food
+async function deleteFood(id) {
+
+    if (!confirm("Delete this food item?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/foods/" + id,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+        console.log("SERVER RESPONSE", response.status, result);
+
+        document.getElementById("foodMessage").textContent =
+            result.message || "Delete request completed.";
+
+        loadFoods();
+
+    } catch (error) {
+
+        document.getElementById("foodMessage").textContent =
+            "Unable to delete food item.";
+
+    }
+
+}
+
+
+// Load Customer Orders
+async function loadOwnerOrders() {
+    const container = document.getElementById("ownerOrders");
+    const globalMessage = document.getElementById("orderMessage");
+
+    if (!container) return;
+
+    globalMessage.textContent = "";
+
+    const user = JSON.parse(localStorage.getItem("travelbiteUser") || "null");
+
+    if (!user || user.role !== "owner") {
+        container.textContent = "Please log in as an owner.";
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/owner-orders/" + user.id);
+        const orders = await response.json();
+
+        if (!response.ok) throw new Error("Unable to load orders.");
+
+        container.innerHTML = "";
+
+        if (!Array.isArray(orders) || orders.length === 0) {
+            container.textContent = "No customer orders found.";
+            return;
+        }
+
+        orders.forEach(order => {
+            const card = document.createElement("div");
+            card.style.cssText = "background:#fff4e8;padding:15px;margin:12px 0;border-radius:10px;";
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Restaurant: " + (order.restaurant_name || "N/A") +
+                " | Customer: " + (order.customer_name || "N/A") +
+                " | Phone: " + (order.customer_phone || "N/A") +
+                " | Food: " + (order.food_name || "N/A") +
+                " | Quantity: " + order.quantity +
+                " | Total: ₹" + order.total;
+
+            const statusText = document.createElement("p");
+            statusText.textContent = "Status: " + (order.status || "Pending");
+
+            const select = document.createElement("select");
+
+            ["Pending", "Accepted", "Preparing", "Ready", "Completed", "Cancelled"].forEach(status => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = status;
+                if (status === order.status) option.selected = true;
+                select.appendChild(option);
+            });
+
+            const pinInput = document.createElement("input");
+            pinInput.type = "text";
+            pinInput.maxLength = 4;
+            pinInput.inputMode = "numeric";
+            pinInput.placeholder = "Customer 4-digit PIN";
+            pinInput.style.cssText = "padding:10px;margin:10px 5px;border:1px solid #ccc;border-radius:6px;width:170px;";
+
+            const feedback = document.createElement("p");
+            feedback.style.cssText = "font-weight:bold;margin-top:10px;";
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Update Status";
+            button.style.marginLeft = "10px";
+
+            button.onclick = () =>
+                updateOrderStatus(order.id, select.value, pinInput.value, feedback, statusText);
+
+            card.appendChild(details);
+            card.appendChild(statusText);
+            card.appendChild(select);
+            card.appendChild(pinInput);
+            card.appendChild(button);
+            card.appendChild(feedback);
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Unable to load customer orders.";
+    }
+}
+
+// Update only the selected order card
+async function updateOrderStatus(orderId, newStatus, customerPin, feedback, statusText) {
+    feedback.style.color = "blue";
+    feedback.textContent = "Updating order status...";
+
+    try {
+        if (newStatus === "Completed" && !/^\d{4}$/.test(customerPin)) {
+            throw new Error("Please enter the customer's 4-digit PIN.");
+        }
+
+        const response = await fetch("/api/orders/" + orderId + "/status", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                status: newStatus,
+                pin: customerPin
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Update failed.");
+        }
+
+        feedback.style.color = "green";
+        feedback.textContent = result.message;
+        statusText.textContent = "Status: " + newStatus;
+
+    } catch (error) {
+        feedback.style.color = "red";
+        feedback.textContent = error.message;
+    }
+}
+
+// Logout
+function logout() {
+
+    localStorage.removeItem("travelbiteUser");
+    window.location.href = "/";
+
+}
+
+loadRestaurants();
+loadOwnerOrders();
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+

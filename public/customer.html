@@ -1,0 +1,687 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelBite | Customer Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        .customer-page {
+            min-height: 100vh;
+            background: #fffaf5;
+        }
+
+        .customer-header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px #00000012;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .customer-header h2 { color: #f36b21; margin: 0; }
+
+        .customer-header nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .customer-header a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .customer-header a:hover { color: #f36b21; }
+
+        .customer-banner {
+            margin: 30px auto;
+            width: 86%;
+            padding: 45px;
+            border-radius: 18px;
+            background: linear-gradient(120deg, #29201c, #79401f);
+            color: white;
+        }
+
+        .customer-banner h1 {
+            font-size: 35px;
+            margin: 0 0 12px;
+        }
+
+        .customer-banner p { font-size: 17px; }
+
+        .customer-content {
+            width: 86%;
+            margin: auto;
+            padding-bottom: 50px;
+        }
+
+        .customer-search {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        .customer-section-title {
+            margin: 30px 0 18px;
+            color: #29201c;
+        }
+
+        .restaurant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .restaurant-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 14px #00000012;
+            transition: transform .2s;
+        }
+
+        .restaurant-card:hover { transform: translateY(-4px); }
+
+        .restaurant-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: contain;
+            display: block;
+            background: #fffaf5;
+        }
+
+        .restaurant-info { padding: 17px; }
+
+        .restaurant-info h3 { margin: 0 0 8px; }
+
+        .restaurant-info p {
+            color: #666;
+            margin: 7px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .restaurant-info button,
+        .refresh-button {
+            background: #f36b21;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .restaurant-info button:hover,
+        .refresh-button:hover { background: #d95512; }
+
+        .no-results,
+        .loading-message,
+        .error-message {
+            text-align: center;
+            padding: 25px;
+        }
+
+        .no-results { display: none; color: #777; }
+        .error-message { color: #c62828; }
+
+        /* MY ORDERS */
+
+        .orders-section {
+            margin-top: 45px;
+            padding: 25px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 3px 14px #00000012;
+        }
+
+        .orders-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .orders-heading h2 {
+            margin: 0;
+            color: #29201c;
+        }
+
+        .orders-message {
+            color: #777;
+            padding: 18px 0;
+        }
+
+        .order-card {
+            border: 1px solid #eee;
+            border-left: 5px solid #f36b21;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 17px;
+            background: #fffdfb;
+        }
+
+        .order-card h3 {
+            margin: 0 0 12px;
+            color: #29201c;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .order-details p {
+            margin: 5px 0;
+            color: #555;
+            overflow-wrap: anywhere;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-weight: 700;
+            background: #fff0df;
+            color: #b45309;
+        }
+
+        .status-ready,
+        .status-completed {
+            background: #e3f7e9;
+            color: #18743a;
+        }
+
+        .status-cancelled {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .order-pin {
+            color: #f36b21;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .customer-footer {
+            background: #29201c;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        @media(max-width: 600px) {
+            .customer-banner { padding: 25px; }
+            .customer-banner h1 { font-size: 27px; }
+            .customer-header { padding: 16px 5%; }
+
+            .customer-content,
+            .customer-banner { width: 90%; }
+
+            .orders-section { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body class="customer-page">
+
+    <header class="customer-header">
+        <h2>TravelBite</h2>
+        <nav>
+            <a href="/index.html">Home</a>
+            <a href="#restaurants">Restaurants</a>
+            <a href="#myOrders">My Orders</a>
+            <a href="#" id="logoutButton">Logout</a>
+        </nav>
+    </header>
+
+    <section class="customer-banner">
+        <h1 id="welcomeMessage">Discover Delicious Food!</h1>
+        <p>Find restaurants and explore your favourite dishes with TravelBite.</p>
+    </section>
+
+    <main class="customer-content">
+
+        <!-- RESTAURANTS -->
+
+        <input
+            type="text"
+            id="restaurantSearch"
+            class="customer-search"
+            placeholder="Search restaurants by name or location..."
+        >
+
+        <h2 class="customer-section-title" id="restaurants">
+            Available Restaurants
+        </h2>
+
+        <p class="loading-message" id="loadingMessage">
+            Loading restaurants...
+        </p>
+
+        <p class="error-message" id="errorMessage"></p>
+
+        <div class="restaurant-grid" id="restaurantGrid"></div>
+
+        <p class="no-results" id="noResults">
+            No restaurants found. Try another search.
+        </p>
+
+        <!-- MY ORDERS -->
+
+        <section class="orders-section" id="myOrders">
+
+            <div class="orders-heading">
+                <h2>My Orders</h2>
+
+                <button
+                    class="refresh-button"
+                    id="refreshOrdersButton"
+                    type="button"
+                >
+                    Refresh Orders
+                </button>
+            </div>
+
+            <p class="orders-message" id="ordersMessage">
+                Loading your orders...
+            </p>
+
+            <div id="ordersList"></div>
+
+        </section>
+
+    </main>
+
+    <footer class="customer-footer">
+        <p>© 2026 TravelBite. All rights reserved.</p>
+    </footer>
+
+    <script>
+
+        // CUSTOMER LOGIN CHECK
+
+        const user = JSON.parse(
+            localStorage.getItem("travelbiteUser") || "null"
+        );
+
+        if (!user || user.role !== "customer") {
+            window.location.replace("/customer-auth.html");
+        } else {
+            document.getElementById("welcomeMessage").textContent =
+                "Welcome, " + user.name + "!";
+        }
+
+        // ELEMENTS
+
+        const restaurantGrid = document.getElementById("restaurantGrid");
+        const searchInput = document.getElementById("restaurantSearch");
+        const loadingMessage = document.getElementById("loadingMessage");
+        const errorMessage = document.getElementById("errorMessage");
+        const noResults = document.getElementById("noResults");
+
+        let restaurants = [];
+
+        // LOAD NEARBY RESTAURANTS
+
+async function loadRestaurants() {
+
+    if (!user || user.role !== "customer") return;
+
+    loadingMessage.style.display = "block";
+    loadingMessage.textContent = "Finding nearby restaurants...";
+    errorMessage.textContent = "";
+
+    try {
+
+        if (!navigator.geolocation) {
+            throw new Error("Location is not supported by this browser.");
+        }
+
+        const position = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(
+                resolve,
+                reject,
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        });
+
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        const response = await fetch(
+            `/api/nearby-restaurants?latitude=${latitude}&longitude=${longitude}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load nearby restaurants.");
+        }
+
+        if (!Array.isArray(data)) {
+            throw new Error("Invalid restaurant data received.");
+        }
+
+        restaurants = data;
+        loadingMessage.style.display = "none";
+
+        if (restaurants.length === 0) {
+            noResults.style.display = "block";
+            noResults.textContent = "No restaurants found within 10 KM.";
+            restaurantGrid.innerHTML = "";
+            return;
+        }
+
+        displayRestaurants(restaurants);
+
+    } catch (error) {
+
+        console.log("Nearby location error:", error);
+
+        try {
+
+            loadingMessage.textContent =
+                "Location unavailable. Loading all restaurants...";
+
+            const response = await fetch("/api/restaurants");
+            const data = await response.json();
+
+            if (!response.ok || !Array.isArray(data)) {
+                throw new Error("Unable to load restaurants.");
+            }
+
+            restaurants = data;
+            loadingMessage.style.display = "none";
+
+            displayRestaurants(restaurants);
+
+            errorMessage.textContent =
+                "Location unavailable. Showing all restaurants.";
+
+        } catch (fallbackError) {
+
+            loadingMessage.style.display = "none";
+            errorMessage.textContent = fallbackError.message;
+
+        }
+    }
+}
+// DISPLAY RESTAURANTS
+
+        function displayRestaurants(list) {
+
+            restaurantGrid.innerHTML = "";
+            noResults.style.display = "none";
+
+            if (list.length === 0) {
+                noResults.style.display = "block";
+                noResults.textContent = "No restaurants found.";
+                return;
+            }
+
+            list.forEach(function(restaurant) {
+
+                const card = document.createElement("article");
+                card.className = "restaurant-card";
+
+                const image = document.createElement("img");
+                image.src =
+                    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700";
+                image.alt = restaurant.name || "Restaurant";
+
+                const info = document.createElement("div");
+                info.className = "restaurant-info";
+
+                const name = document.createElement("h3");
+                name.textContent = restaurant.name || "Restaurant";
+
+                const address = document.createElement("p");
+                address.textContent =
+                    "Address: " + (restaurant.address || "Not provided");
+
+                const location = document.createElement("p");
+                location.textContent =
+                    (restaurant.city || "") +
+                    (restaurant.state ? ", " + restaurant.state : "");
+
+                const owner = document.createElement("p");
+                owner.textContent =
+                    "Owner: " + (restaurant.owner_name || "Restaurant owner");
+
+                const button = document.createElement("button");
+                button.textContent = "View Menu";
+
+                button.addEventListener("click", function() {
+                    openMenu(restaurant.id, restaurant.name);
+                });
+
+                info.appendChild(name);
+                info.appendChild(address);
+                info.appendChild(location);
+
+if (restaurant.distance !== undefined) {
+    const distance = document.createElement("p");
+    distance.textContent = "Distance: " + restaurant.distance + " KM";
+    info.appendChild(distance);
+}
+                info.appendChild(owner);
+                info.appendChild(button);
+
+                card.appendChild(image);
+                card.appendChild(info);
+
+                restaurantGrid.appendChild(card);
+            });
+        }
+
+        // SEARCH RESTAURANTS
+
+        searchInput.addEventListener("input", function() {
+
+            const searchValue = this.value.toLowerCase().trim();
+
+            const filteredRestaurants = restaurants.filter(function(restaurant) {
+
+                const searchableText = [
+                    restaurant.name,
+                    restaurant.address,
+                    restaurant.city,
+                    restaurant.state,
+                    restaurant.owner_name
+                ].join(" ").toLowerCase();
+
+                return searchableText.includes(searchValue);
+            });
+
+            displayRestaurants(filteredRestaurants);
+        });
+
+        // OPEN MENU
+
+        function openMenu(id, name) {
+            window.location.href =
+                "/menu.html?id=" +
+                encodeURIComponent(id) +
+                "&restaurant=" +
+                encodeURIComponent(name);
+        }
+
+        // LOAD CUSTOMER ORDERS
+
+        async function loadCustomerOrders() {
+
+            if (!user || user.role !== "customer") return;
+
+            const ordersMessage = document.getElementById("ordersMessage");
+            const ordersList = document.getElementById("ordersList");
+            const refreshButton = document.getElementById("refreshOrdersButton");
+
+            ordersMessage.textContent = "Loading your orders...";
+            ordersList.innerHTML = "";
+            refreshButton.disabled = true;
+
+            try {
+
+                const response = await fetch(
+                    "/api/customer-orders/" + encodeURIComponent(user.id),
+                    { cache: "no-store" }
+                );
+
+                const orders = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        orders.message || "Unable to load your orders."
+                    );
+                }
+
+                if (!Array.isArray(orders)) {
+                    throw new Error("Invalid order data received.");
+                }
+
+                if (orders.length === 0) {
+                    ordersMessage.textContent =
+                        "You have not placed any orders yet.";
+                    return;
+                }
+
+                ordersMessage.textContent =
+                    "Your latest orders and restaurant updates:";
+
+                orders.forEach(function(order) {
+
+                    const card = document.createElement("article");
+                    card.className = "order-card";
+
+                    const heading = document.createElement("h3");
+                    heading.textContent =
+                        order.restaurant_name || "Restaurant Order";
+
+                    const details = document.createElement("div");
+                    details.className = "order-details";
+
+                    function addDetail(label, value, className) {
+                        const paragraph = document.createElement("p");
+                        paragraph.textContent = label + ": ";
+
+                        const strong = document.createElement("strong");
+                        strong.textContent =
+                            value === undefined || value === null || value === ""
+                                ? "Not available"
+                                : value;
+
+                        if (className) strong.className = className;
+
+                        paragraph.appendChild(strong);
+                        details.appendChild(paragraph);
+                    }
+
+                    addDetail("Food", order.food_name);
+                    addDetail("Quantity", order.quantity);
+                    addDetail("Total", "₹" + order.total);
+
+                    addDetail(
+                        "Order PIN",
+                        order.order_pin,
+                        "order-pin"
+                    );
+
+                    const statusParagraph = document.createElement("p");
+                    statusParagraph.textContent = "Order Status: ";
+
+                    const status = document.createElement("span");
+                    const statusText = String(order.status || "Pending");
+
+                    status.textContent = statusText;
+                    status.className = "order-status";
+
+                    const normalizedStatus = statusText.toLowerCase();
+
+                    if (normalizedStatus === "ready") {
+                        status.classList.add("status-ready");
+                    } else if (normalizedStatus === "completed") {
+                        status.classList.add("status-completed");
+                    } else if (normalizedStatus === "cancelled") {
+                        status.classList.add("status-cancelled");
+                    }
+
+                    statusParagraph.appendChild(status);
+                    details.appendChild(statusParagraph);
+
+                    const restaurantAddress = [
+                        order.restaurant_address,
+                        order.restaurant_city,
+                        order.restaurant_state,
+                        order.restaurant_pincode
+                    ].filter(Boolean).join(", ");
+
+                    addDetail("Restaurant Address", restaurantAddress || "Address not available");
+
+                    addDetail("Order Date", order.created_at);
+
+                    card.appendChild(heading);
+                    card.appendChild(details);
+
+                    ordersList.appendChild(card);
+                });
+
+            } catch (error) {
+
+                ordersMessage.textContent =
+                    error.message + " Please try again.";
+
+            } finally {
+
+                refreshButton.disabled = false;
+
+            }
+        }
+
+        // REFRESH ORDERS BUTTON
+
+        document.getElementById("refreshOrdersButton")
+            .addEventListener("click", loadCustomerOrders);
+
+        // LOGOUT
+
+        document.getElementById("logoutButton")
+            .addEventListener("click", function(event) {
+
+                event.preventDefault();
+                localStorage.removeItem("travelbiteUser");
+                window.location.replace("/customer-auth.html");
+
+            });
+
+        // START
+
+        if (user && user.role === "customer") {
+            loadRestaurants();
+            loadCustomerOrders();
+        }
+
+    </script>
+
+</body>
+</html>
+
+
